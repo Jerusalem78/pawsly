@@ -14,13 +14,13 @@ def get_booking_service(session: AsyncSession = Depends(get_db)) -> BookingServi
     return BookingService(session)
 
 
-@booking_router.get("/my", response_model=List[BookingShortGetSchema])
+@booking_router.get("/my", response_model=List[BookingGetSchema])
 async def get_my_bookings(
     offset: int = 0,
     limit: int = 20,
     service: BookingService = Depends(get_booking_service),
     user=Depends(get_current_user),
-) -> List[BookingShortGetSchema]:
+) -> List[BookingGetSchema]:
     return await service.get_my_bookings(user_id=user.id, offset=offset, limit=limit)
 
 
@@ -31,6 +31,15 @@ async def get_booking(
     user=Depends(get_current_user),
 ) -> BookingGetSchema:
     return await service.get_booking(booking_id=booking_id, user_id=user.id)
+
+
+@booking_router.patch("/{booking_id}/pay", response_model=BookingGetSchema)
+async def pay_booking(
+    booking_id: UUID,
+    service: BookingService = Depends(get_booking_service),
+    user=Depends(get_current_user),
+) -> BookingGetSchema:
+    return await service.pay(owner_id=user.id, booking_id=booking_id)
 
 
 @booking_router.patch("/{booking_id}/sitter-done", response_model=BookingGetSchema)

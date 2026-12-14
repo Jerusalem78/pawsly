@@ -36,7 +36,7 @@ class PetsService:
 
         pets = await self.pet_repo.get_by_owner_id(
             owner_id = user_id,
-            limit=20,
+            limit=limit,
             offset=offset
         )
 

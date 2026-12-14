@@ -11,7 +11,7 @@ class EscrowService:
         self.wallet_repo = WalletRepository(session)
         self.transaction_repo = WalletTransactionRepository(session)
 
-    async def hold(self, user_id: UUID, amount : int):
+    async def hold(self, user_id: UUID, amount: int, booking_id: UUID):
         wallet = await self.wallet_repo.get_by_user_id(user_id)
 
         if not wallet:
@@ -25,7 +25,8 @@ class EscrowService:
         transaction = await self.transaction_repo.create(
             wallet_id=wallet.id,
             amount=amount,
-            type=TransactionType.ESCROW_HOLD,
+            TypeTransaction=TransactionType.ESCROW_HOLD,
+            ref_id=booking_id,
         )
 
         await self.session.commit()
@@ -46,12 +47,14 @@ class EscrowService:
         await self.transaction_repo.create(
             wallet_id=owner_wallet.id,
             amount=booking.total_amount,
-            type=TransactionType.ESCROW_RELEASE,
+            TypeTransaction=TransactionType.ESCROW_RELEASE,
+            ref_id=booking.id,
         )
         await self.transaction_repo.create(
             wallet_id=sitter_wallet.id,
             amount=booking.total_amount,
-            type=TransactionType.PAYOUT,
+            TypeTransaction=TransactionType.PAYOUT,
+            ref_id=booking.id,
         )
         
         await self.session.commit()
@@ -70,7 +73,8 @@ class EscrowService:
         await self.transaction_repo.create(
             wallet_id=owner_wallet.id,
             amount=booking.total_amount,
-            type=TransactionType.REFUND,
+            TypeTransaction=TransactionType.REFUND,
+            ref_id=booking.id,
         )
 
         await self.session.commit()
@@ -95,14 +99,15 @@ class EscrowService:
         await self.transaction_repo.create(
             wallet_id=owner_wallet.id,
             amount=half,
-            type=TransactionType.SPLIT_REFUND,
+            TypeTransaction=TransactionType.SPLIT_REFUND,
+            ref_id=booking.id,
         )
         await self.transaction_repo.create(
             wallet_id=sitter_wallet.id,
             amount=half,
-            type=TransactionType.SPLIT_PAYOUT,
+            TypeTransaction=TransactionType.SPLIT_PAYOUT,
+            ref_id=booking.id,
         )
 
         await self.session.commit()
-        
         

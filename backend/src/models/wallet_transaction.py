@@ -16,8 +16,8 @@ class WalletTransactionOrm(Base):
     id : Mapped[uuidpk]
     wallet_id : Mapped[UUID] = mapped_column(ForeignKey('wallets.id'))
     amount : Mapped[int] 
-    TypeTransaction : Mapped[TransactionType] 
-    ref_id : Mapped[UUID] = mapped_column(ForeignKey("bookings.id"))
+    TypeTransaction : Mapped[TransactionType] = mapped_column(nullable=False)
+    ref_id : Mapped[UUID | None] = mapped_column(ForeignKey("bookings.id"), nullable=True)
     created_at : Mapped[datetime.datetime] = mapped_column(
         server_default=func.now(),
     )

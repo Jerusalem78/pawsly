@@ -13,6 +13,19 @@ class BookingService:
         self.session : AsyncSession = session
         self.booking_repo = BookingRepository(session)
         self.escrow_service = EscrowService(session)
+
+    async def pay(self, owner_id: UUID, booking_id: UUID):
+        booking = await self.booking_repo.get_by_id(booking_id)
+        if not booking:
+            raise NotFoundException("Бронирование не найдено")
+        if booking.owner_id != owner_id:
+            raise ForbiddenException("Не ваше бронирование")
+        validate_transition(BOOKING_TRANSITIONS, booking.status, BookingStatus.ESCROWED)
+        await self.escrow_service.hold(owner_id, booking.total_amount, booking.id)
+        booking = await self.booking_repo.update(booking.id, status=BookingStatus.ESCROWED)
+        await self.session.commit()
+        await self.session.refresh(booking)
+        return booking
         
 
 
@@ -44,10 +57,11 @@ class BookingService:
     
         validate_transition(BOOKING_TRANSITIONS, booking.status, BookingStatus.COMPLETED)
     
-        await self.booking_repo.update(booking_id, status=BookingStatus.COMPLETED)
+        booking = await self.booking_repo.update(booking_id, status=BookingStatus.COMPLETED)
         await self.escrow_service.payout(booking)
 
         await self.session.commit()
+        await self.session.refresh(booking)
         return booking
 
 
@@ -62,15 +76,20 @@ class BookingService:
         
         validate_transition(BOOKING_TRANSITIONS, booking.status, BookingStatus.CANCELLED)
         
-        await self.booking_repo.update(booking_id, status=BookingStatus.CANCELLED)
-        await self.escrow_service.refund(booking)
+        should_refund = booking.status == BookingStatus.ESCROWED
+        booking = await self.booking_repo.update(booking_id, status=BookingStatus.CANCELLED)
+        if should_refund:
+            await self.escrow_service.refund(booking)
         
         await self.session.commit()
+        await self.session.refresh(booking)
         return booking
 
     async def get_my_bookings(self, user_id: UUID, offset: int = 0, limit: int = 20):
         bookings = await self.booking_repo.get_by_owner_id(user_id, offset=offset, limit=limit)
-        return bookings
+        sitter_bookings = await self.booking_repo.get_by_sitter_id(user_id, offset=offset, limit=limit)
+        bookings = {booking.id: booking for booking in [*bookings, *sitter_bookings]}
+        return list(bookings.values())
 
     async def get_booking(self, booking_id: UUID, user_id: UUID):
         booking = await self.booking_repo.get_by_id(booking_id)

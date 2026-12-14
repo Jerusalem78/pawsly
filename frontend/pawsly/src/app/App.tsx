@@ -1,21 +1,21 @@
 import { Routes, Route } from 'react-router-dom'
-import Layout from '@/components/layout/Layout'
-import Home from '@/pages/Home'
-import MyPets from '@/pages/MyPets'
-import MyListings from '@/pages/MyListings'
-import MyApplications from '@/pages/MyApplications'
-import MyBookings from '@/pages/MyBookings'
-import Wallet from '@/pages/Wallet'
-import Profile from '@/pages/Profile'
-import Login from '@/pages/Login'
-import Register from '@/pages/Register'
+import { SiteLayout } from '@/widgets/site-layout'
+import Home from '@/pages/home/ui/HomePage'
+import MyPets from '@/pages/my-pets/ui/MyPetsPage'
+import MyListings from '@/pages/my-listings/ui/MyListingsPage'
+import MyApplications from '@/pages/my-applications/ui/MyApplicationsPage'
+import MyBookings from '@/pages/my-bookings/ui/MyBookingsPage'
+import Wallet from '@/pages/wallet/ui/WalletPage'
+import Profile from '@/pages/profile/ui/ProfilePage'
+import Login from '@/pages/login/ui/LoginPage'
+import Register from '@/pages/register/ui/RegisterPage'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route element={<Layout />}>
+      <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/my-pets" element={<MyPets />} />
         <Route path="/my-listings" element={<MyListings />} />

@@ -3,6 +3,7 @@ from src.repositories.wallet_transaction import WalletTransactionRepository
 from src.core.exceptions import NotFoundException
 from sqlalchemy.ext.asyncio import AsyncSession
 from uuid import UUID
+from src.core.enums import TransactionType
 
 class WalletService:
 
@@ -17,13 +18,20 @@ class WalletService:
         if not wallet:
             raise NotFoundException("Кошелек не найден")
 
-        wallet.balance = wallet.balance / 100
         return wallet
 
     async def deposit(self, user_id: UUID, amount : int):
-        wallet = self.get_wallet(user_id)
+        wallet = await self.wallet_repo.get_by_user_id(user_id)
+        if not wallet:
+            raise NotFoundException("Кошелек не найден")
         wallet = await self.wallet_repo.add_balance(
             wallet_id=wallet.id, amount=amount
+        )
+        await self.wallet_transaction_repo.create(
+            wallet_id=wallet.id,
+            amount=amount,
+            TypeTransaction=TransactionType.DEPOSIT,
+            ref_id=None,
         )
 
         await self.session.commit()
@@ -32,6 +40,6 @@ class WalletService:
         return wallet
 
     async def get_transaction(self, user_id : UUID):
-        wallet_id = await self.get_wallet(user_id)
-        transaction = await self.wallet_transaction_repo.get_by_wallet_id(wallet_id.id) 
+        wallet = await self.get_wallet(user_id)
+        transaction = await self.wallet_transaction_repo.get_by_wallet_id(wallet.id)
         return transaction

@@ -78,7 +78,7 @@ class ApplicationService:
             listing_id=listing.id,
             owner_id=user_id,
             sitter_id=application.sitter_id,
-            total_amount=listing.price_per_day * (listing.date_end - listing.date_start).days,
+            total_amount=listing.price_per_day * (listing.date_end - listing.date_start).days * 100,
         )
         
         await self.session.commit()

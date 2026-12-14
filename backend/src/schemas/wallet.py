@@ -30,11 +30,11 @@ class TransactionReadSchema(BaseModel):
 
     id: UUID
     amount: float
-    type: TransactionType
+    type: TransactionType = Field(validation_alias="TypeTransaction")
     ref_id: UUID | None
     created_at: datetime
     
     @model_validator(mode="after")
     def convert_balance(self):
         self.amount = self.amount / 100
-        return self   
+        return self

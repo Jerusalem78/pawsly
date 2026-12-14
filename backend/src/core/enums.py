@@ -29,7 +29,7 @@ class BookingStatus(Enum):
 class TransactionType(Enum):
     DEPOSIT = "deposit"
     ESCROW_HOLD = "escrow_hold"
-    ESCROW_RELEASE = "escroed_release"
+    ESCROW_RELEASE = "escrow_release"
     PAYOUT = "payout"
     REFUND = "refund"
     SPLIT_PAYOUT = "split_payout"

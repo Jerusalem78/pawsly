@@ -25,6 +25,7 @@ class AuthService:
             username=data.username,
             email=data.email,
             hashed_password=hashed,
+            role=data.role,
         )
 
         await self.wallet_repo.create(user_id=user.id)

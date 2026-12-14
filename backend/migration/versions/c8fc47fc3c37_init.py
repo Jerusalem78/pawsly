@@ -121,7 +121,7 @@ def upgrade() -> None:
     sa.Column('wallet_id', sa.UUID(), nullable=False),
     sa.Column('amount', sa.Integer(), nullable=False),
     sa.Column('TypeTransaction', sa.Enum('DEPOSIT', 'ESCROW_HOLD', 'ESCROW_RELEASE', 'PAYOUT', 'REFUND', 'SPLIT_PAYOUT', 'SPLIT_REFUND', name='transactiontype'), nullable=False),
-    sa.Column('ref_id', sa.UUID(), nullable=False),
+    sa.Column('ref_id', sa.UUID(), nullable=True),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint('amount > 0', name='amount_non_negative'),
     sa.ForeignKeyConstraint(['ref_id'], ['bookings.id'], ),
